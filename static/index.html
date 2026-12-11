@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#193f32">
+  <meta name="theme-color" content="#4a3222">
   <title>Maze Lab</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23193f32'/%3E%3Cpath d='M10 28V10h20v18H18V18h5' fill='none' stroke='%23d6f279' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%234a3222'/%3E%3Cpath d='M9 27L20 11l12 10-2 8H9z' fill='%23ffd84d'/%3E%3Ccircle cx='18' cy='22' r='2.3' fill='%23d98400'/%3E%3Ccircle cx='25' cy='24' r='1.7' fill='%23d98400'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-new" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></symbol>
-    <symbol id="icon-start" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="icon-goal" viewBox="0 0 24 24"><path d="M6 21V4m0 0c4-4 8 4 13 0v10c-5 4-9-4-13 0"/></symbol>
+    <symbol id="icon-start" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3.2"/><circle cx="17" cy="8" r="3.2"/><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0c0 3.6-2.5 6.8-5.5 7.5-3-.7-5.5-3.9-5.5-7.5Z"/><circle cx="10" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="16.2" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-goal" viewBox="0 0 24 24"><path d="M4 17.5V12l12-6.5 4 4.5v7.5H4Z"/><path d="M4 12h16"/><circle cx="9.5" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14.6" r=".9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4 10a8 8 0 1 1 1 8"/></symbol>
     <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
@@ -43,6 +43,11 @@
                 <span aria-hidden="true">×</span>
                 <input id="height" aria-label="Chiều cao" title="Chiều cao: số lẻ từ 3 đến 151" type="number" min="3" max="151" step="2" value="25" required>
                 <button class="create-button" id="generate-button" type="submit">Tạo</button>
+              </div>
+              <div class="loop-control">
+                <label for="loop-ratio">Phá tường</label>
+                <input id="loop-ratio" type="range" min="0" max="100" step="5" value="0" title="Tỷ lệ tường bên trong được mở khi tạo mê cung">
+                <output id="loop-output" for="loop-ratio">0%</output>
               </div>
             </form>
           </div>
@@ -85,7 +90,7 @@
     <div class="canvas-wrap">
       <canvas id="maze" tabindex="0" aria-label="Mê cung. Dùng phím mũi tên hoặc WASD để di chuyển."></canvas>
       <div class="win-banner" id="win-banner" hidden>
-        <strong>Đã tới đích</strong><span id="win-detail"></span><button id="win-reset">Chơi lại</button>
+        <strong>Tìm thấy phô mai!</strong><span id="win-detail"></span><button id="win-reset">Chơi lại</button>
       </div>
     </div>
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -109,10 +114,10 @@
     <button class="dialog-close icon-button" id="close-help" aria-label="Đóng">×</button>
     <h2 id="help-title">Cách chơi</h2>
     <p><kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> để di chuyển.</p>
-    <p><span class="help-start">●</span> Xuất phát · <span class="help-goal">⚑</span> Đích đến</p>
+    <p><span class="help-start">●</span> Chuột (xuất phát) · <span class="help-goal">▲</span> Phô mai (đích đến)</p>
     <p>Bấm biểu tượng xuất phát hoặc đích, rồi chọn ô đường đi.</p>
     <p><strong>Máy giải</strong>: chọn thuật toán, bấm ▶. Dùng ↦ để duyệt từng ô.</p>
-    <p class="help-note">Kích thước lẻ 3–151. Mê cung có một đường đi đơn giữa hai điểm.</p>
+    <p class="help-note">Kích thước lẻ 3–151. Phá tường &gt; 0% để tạo thêm vòng lặp.</p>
   </dialog>
 </body>
 </html>

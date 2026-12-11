@@ -16,13 +16,18 @@ Nếu cổng đang được sử dụng, chạy `python server.py --port 8001` v
 ## Cách chơi
 
 - Bấm kích thước trên thanh công cụ để chọn chiều rộng/cao lẻ từ 3 đến 151, tính cả tường bao. Nút mũi tên xoay tạo mê cung mới.
+- Trong menu kích thước, chỉnh **Phá tường** rồi bấm **Tạo**. Tỷ lệ này cũng được giữ khi chọn kích thước nhanh hoặc tạo màn mới.
 - Bấm biểu tượng chấm tròn (xuất phát) hoặc lá cờ (đích), rồi chọn ô đường đi. Di chuột lên nút để xem tọa độ `(hàng, cột)`, bắt đầu từ 0.
 - **Tự chơi:** dùng phím mũi tên, WASD hoặc nút điều hướng để đưa chấm vàng đến lá cờ. **Chơi lại** giữ nguyên mê cung và hai điểm đã chọn.
 - **Máy giải:** chọn BFS, DFS, A* hoặc Greedy; chạy, tạm dừng, duyệt từng ô và thay đổi tốc độ minh họa.
 - Theo dõi số bước, số ô đã duyệt và thời gian. Thời gian tìm kiếm không bao gồm animation.
 
-Mê cung được tạo bằng DFS dùng stack và có một đường đi đơn giữa hai ô đường.
-Các thuật toán vì vậy tìm cùng đường đi, nhưng có thể duyệt số ô khác nhau.
+Mê cung được tạo bằng DFS dùng stack. Mặc định **Phá tường = 0%**, giữa hai ô đường
+chỉ có một đường đi đơn nên các thuật toán tìm cùng đường đi.
+Khi tỷ lệ lớn hơn 0, game mở ngẫu nhiên một phần tường hợp lệ bên trong để tạo vòng lặp,
+giữ nguyên tường bao và các trụ ở góc ô. BFS/A* vẫn tìm đường ngắn nhất;
+DFS/Greedy có thể tìm đường dài hơn, tùy hai điểm được chọn.
+Số tường mở được làm tròn lên; nếu không có tường phù hợp (như mê cung 3×N), không mở thêm tường.
 Nếu xuất phát trùng đích (bao gồm mê cung 3×3), màn chơi được tính là đã hoàn thành với 0 bước.
 
 Server chỉ lắng nghe trên máy cục bộ. Mỗi tab có một phiên riêng trong bộ nhớ;
@@ -40,6 +45,10 @@ khởi động lại server sẽ xóa các phiên. Server giữ tối đa 32 mê
 | `tests/` | Kiểm thử bộ tạo, thuật toán, luật chơi và API |
 
 ## API logic tìm đường
+
+`MazeGenerator(width, height).generate(loop_ratio=0.15)` mở ngẫu nhiên 15% số tường
+hợp lệ sau khi tạo mê cung. `loop_ratio` nhận số từ 0 đến 1, mặc định là 0.
+API `POST /api/maze` nhận cùng trường `loop_ratio` và trả lại tỷ lệ đã áp dụng.
 
 Các hàm `solve_bfs()`, `solve_dfs()`, `solve_astar()` và `solve_greedy_bfs()`
 vẫn nhận `start`, `goal` và trả về danh sách tọa độ. Hàm
@@ -111,16 +120,16 @@ Chạy từ thư mục `maze-solver`:
 python -m unittest discover -s tests -t . -v
 ```
 
-Lint và định dạng Python/notebook dùng Ruff, cấu hình trong `pyproject.toml`:
+Lint và định dạng Python/notebook bằng Ruff:
 
 ```powershell
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
-.venv/Scripts/python.exe -m ruff check .
-.venv/Scripts/python.exe -m ruff format --check .
+.venv/Scripts/python.exe -m pip install ruff==0.17.7
+.venv/Scripts/python.exe -m ruff check --select E4,E7,E9,F,I,UP --target-version py310 .
+.venv/Scripts/python.exe -m ruff format --check --target-version py310 --line-length 88 .
 ```
 
-Để tự định dạng lại, chạy `.venv/Scripts/python.exe -m ruff format .`.
+Để tự định dạng lại, chạy `.venv/Scripts/python.exe -m ruff format --target-version py310 --line-length 88 .`.
 
 ## References
 [Must-read: Maze data structure](https://l.facebook.com/l.php?u=https%3A%2F%2Finventwithpython.com%2Frecursion%2Fchapter11.html%3Ffbclid%3DIwZXh0bgNhZW0CMTAAcGRvZgVicmlkETFrbU16akhhRVlQS1RJUjEyc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHpHhc5lKgT_33UNkUeIQsuew9uXBSXhnFbJ-PADMJG0bIJ2trLEjCsCuv7Wb_aem_5iYhF09vq4SJc2Ij3icYrQ&h=AUDtJliyq3t0VevRarivAYTT5BZPEtlqe1Z-H4N4nEcd6cFCFor9UzNilkMkaFSnpYs9G4KKQlSFYvOCsuzTnqeAQ3CsYqkUnjBFX6ml9-SYpQnJS7h6WdMPapKQRJeThoj9EA)

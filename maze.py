@@ -1,4 +1,5 @@
 import random
+from math import ceil
 
 
 class MazeGenerator:
@@ -15,13 +16,39 @@ class MazeGenerator:
         self.maze: dict[tuple[int, int], int] = {}
         self.has_visited: set[tuple[int, int]] = set()
 
-    def generate(self) -> dict[tuple[int, int], int]:
-        """Create and return a new maze."""
+    def generate(self, loop_ratio: float = 0.0) -> dict[tuple[int, int], int]:
+        """Create a maze, then open a fraction of eligible internal walls."""
+        if type(loop_ratio) not in (int, float) or not 0 <= loop_ratio <= 1:
+            raise ValueError("Tỷ lệ phá tường phải là số từ 0 đến 1.")
         self.maze.clear()
         self.has_visited = {(1, 1)}
         self._initial_maze()
         self._visit(1, 1)
+        if loop_ratio:
+            self._open_random_walls(loop_ratio)
         return self.maze
+
+    def _open_random_walls(self, loop_ratio: float) -> None:
+        """Connect adjacent rooms, keeping border walls and corner posts intact."""
+        candidates = []
+        for row in range(1, self.height - 1):
+            for col in range(1, self.width - 1):
+                if self.maze[(row, col)] != self.WALL or row % 2 == col % 2:
+                    continue
+                vertical = (
+                    self.maze[(row - 1, col)] == self.EMPTY
+                    and self.maze[(row + 1, col)] == self.EMPTY
+                )
+                horizontal = (
+                    self.maze[(row, col - 1)] == self.EMPTY
+                    and self.maze[(row, col + 1)] == self.EMPTY
+                )
+                if vertical or horizontal:
+                    candidates.append((row, col))
+
+        count = ceil(len(candidates) * loop_ratio)
+        for cell in random.sample(candidates, count):
+            self.maze[cell] = self.EMPTY
 
     def _initial_maze(self) -> None:
         for x in range(self.height):

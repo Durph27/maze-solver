@@ -66,7 +66,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             ):
                 raise ValueError("Chiều rộng và chiều cao phải là số lẻ từ 3 đến 151.")
             generator = MazeGenerator(width, height)
-            generator.generate()
+            loop_ratio = data.get("loop_ratio", 0.0)
+            generator.generate(loop_ratio=loop_ratio)
             game = GameSession(generator)
             game_id = uuid.uuid4().hex
             if len(self.server.sessions) >= 32:
@@ -79,6 +80,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     for r in range(height)
                 ],
                 "state": game.state(),
+                "loop_ratio": loop_ratio,
             }
 
         routes = {"/api/endpoints", "/api/move", "/api/reset", "/api/solve"}
