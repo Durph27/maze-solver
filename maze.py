@@ -13,12 +13,12 @@ class MazeGenerator:
         self.width = width
         self.height = height
         self.maze: dict[tuple[int, int], int] = {}
-        self.has_visited: list[tuple[int, int]] = []
+        self.has_visited: set[tuple[int, int]] = set()
 
     def generate(self) -> dict[tuple[int, int], int]:
         """Create and return a new maze."""
         self.maze.clear()
-        self.has_visited = [(1, 1)]
+        self.has_visited = {(1, 1)}
         self._initial_maze()
         self._visit(1, 1)
         return self.maze
@@ -29,8 +29,11 @@ class MazeGenerator:
                 self.maze[(x, y)] = self.WALL
 
     def _visit(self, x: int, y: int) -> None:
+        """Carve passages using iterative DFS with backtracking."""
         self.maze[(x, y)] = self.EMPTY
-        while True:
+        stack = [(x, y)]
+        while stack:
+            x, y = stack[-1]
             unvisited_neighbors = []
             # NORTH: row decreases
             if x > 1 and (x - 2, y) not in self.has_visited:
@@ -49,8 +52,9 @@ class MazeGenerator:
                 unvisited_neighbors.append(self.EAST)
 
             if not unvisited_neighbors:
-                return
-
+                stack.pop()
+                continue
+                
             next_intersection = random.choice(unvisited_neighbors)
             if next_intersection == self.NORTH:
                 next_x, next_y = x - 2, y
@@ -65,8 +69,9 @@ class MazeGenerator:
                 next_x, next_y = x, y + 2
                 self.maze[(x, y + 1)] = self.EMPTY
 
-            self.has_visited.append((next_x, next_y))
-            self._visit(next_x, next_y)
+            self.has_visited.add((next_x, next_y))
+            self.maze[(next_x, next_y)] = self.EMPTY
+            stack.append((next_x, next_y))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 import heapq
+from collections import deque
 
 from maze import MazeGenerator
 
-from collections import deque
 
 class MazeSolver:
 
