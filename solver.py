@@ -1,7 +1,20 @@
 import heapq
 from collections import deque
+from dataclasses import dataclass
+from time import perf_counter
 
 from maze import MazeGenerator
+
+
+@dataclass
+class SearchResult:
+    path: list[tuple[int, int]]
+    visited_order: list[tuple[int, int]]
+    elapsed_ms: float
+
+    @property
+    def found(self) -> bool:
+        return bool(self.path)
 
 
 class MazeSolver:
@@ -12,6 +25,22 @@ class MazeSolver:
         self.maze = generator.maze
         self.width = generator.width
         self.height = generator.height
+
+    def search(self, start, goal, algorithm="bfs") -> SearchResult:
+        algorithms = {
+            "bfs": self.solve_bfs,
+            "dfs": self.solve_dfs,
+            "astar": self.solve_astar,
+            "greedy": self.solve_greedy_bfs,
+        }
+        if algorithm not in algorithms:
+            raise ValueError("Thuật toán không hợp lệ.")
+        if self.maze.get(start) != MazeGenerator.EMPTY or self.maze.get(goal) != MazeGenerator.EMPTY:
+            raise ValueError("Điểm xuất phát và đích phải nằm trên đường đi.")
+        visited_order = []
+        started = perf_counter()
+        path = algorithms[algorithm](start, goal, visited_order=visited_order)
+        return SearchResult(path, visited_order, (perf_counter() - started) * 1000)
 
     # Shared helper method
     def get_neighbors(self, pos: tuple[int, int]) -> list[tuple[int, int]]:
@@ -49,7 +78,8 @@ class MazeSolver:
     
 
     def solve_greedy_bfs(
-        self, start: tuple[int, int], goal: tuple[int, int])-> list[tuple[int, int]]:
+        self, start: tuple[int, int], goal: tuple[int, int], *, visited_order=None
+    ) -> list[tuple[int, int]]:
         """Solves the maze using Greedy Best-First Search."""
         if (self.maze.get(start) != MazeGenerator.EMPTY
         or self.maze.get(goal) != MazeGenerator.EMPTY):
@@ -63,6 +93,8 @@ class MazeSolver:
 
         while frontier:
             _, current = heapq.heappop(frontier)
+            if visited_order is not None:
+                visited_order.append(current)
 
             if current == goal:
                 return self.reconstruct_path(came_from, current)
@@ -78,7 +110,7 @@ class MazeSolver:
 
     
     def solve_bfs(
-        self, start: tuple[int, int], goal: tuple[int, int]
+        self, start: tuple[int, int], goal: tuple[int, int], *, visited_order=None
     ) -> list[tuple[int, int]]:
         if (
             self.maze.get(start) != MazeGenerator.EMPTY
@@ -92,6 +124,8 @@ class MazeSolver:
     
         while queue:
             current = queue.popleft()
+            if visited_order is not None:
+                visited_order.append(current)
     
             if current == goal:
                 return self.reconstruct_path(came_from, current)
@@ -106,7 +140,7 @@ class MazeSolver:
 
 
     def solve_dfs(
-        self, start: tuple[int, int], goal: tuple[int, int]
+        self, start: tuple[int, int], goal: tuple[int, int], *, visited_order=None
     ) -> list[tuple[int, int]]:
         """Solves the maze using Depth-First Search (DFS)."""
         if (self.maze.get(start) != MazeGenerator.EMPTY
@@ -123,6 +157,8 @@ class MazeSolver:
             if current in visited:
                 continue
             visited.add(current)
+            if visited_order is not None:
+                visited_order.append(current)
 
             if current == goal:
                 return self.reconstruct_path(came_from, current)
@@ -135,7 +171,7 @@ class MazeSolver:
         return []
 
     def solve_astar(
-        self, start: tuple[int, int], goal: tuple[int, int]
+        self, start: tuple[int, int], goal: tuple[int, int], *, visited_order=None
     ) -> list[tuple[int, int]]:
         #start/goal là tường
         if self.maze.get(start) != MazeGenerator.EMPTY or self.maze.get(goal) != MazeGenerator.EMPTY:
@@ -150,12 +186,14 @@ class MazeSolver:
 
         while frontier:
             _, current = heapq.heappop(frontier)
-            if current == goal:
-                return self.reconstruct_path(came_from, current)
-
             if current in visited:
                 continue
             visited.add(current)
+            if visited_order is not None:
+                visited_order.append(current)
+
+            if current == goal:
+                return self.reconstruct_path(came_from, current)
 
             for neighbor in self.get_neighbors(current):
                 tentative_g = g_score[current] + 1

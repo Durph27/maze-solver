@@ -54,7 +54,7 @@ class MazeGenerator:
             if not unvisited_neighbors:
                 stack.pop()
                 continue
-                
+
             next_intersection = random.choice(unvisited_neighbors)
             if next_intersection == self.NORTH:
                 next_x, next_y = x - 2, y
@@ -75,8 +75,8 @@ class MazeGenerator:
 
 
 if __name__ == "__main__":
-    WIDTH, HEIGHT = 31, 31
-    generator = MazeGenerator(31, 31)
+    WIDTH, HEIGHT = 51, 51
+    generator = MazeGenerator(WIDTH, HEIGHT)
     maze = generator.generate()
     for x in range(HEIGHT):
         for y in range(WIDTH):

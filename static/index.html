@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193f32">
+  <title>Maze Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23193f32'/%3E%3Cpath d='M10 28V10h20v18H18V18h5' fill='none' stroke='%23d6f279' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-new" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></symbol>
+    <symbol id="icon-start" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-goal" viewBox="0 0 24 24"><path d="M6 21V4m0 0c4-4 8 4 13 0v10c-5 4-9-4-13 0"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4 10a8 8 0 1 1 1 8"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="icon-step" viewBox="0 0 24 24"><path d="m5 6 9 6-9 6ZM18 5v14"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-speed" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 13l5-5"/><circle cx="12" cy="13" r="1.5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Maze Lab trang chủ">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11"/><path d="M10 29V11h20v18H19V19h5"/></svg>
+      <span>mazelab.</span>
+    </a>
+    <nav class="toolbar" aria-label="Điều khiển mê cung">
+      <div class="tool-group">
+        <details id="size-menu" class="size-menu">
+          <summary aria-label="Kích thước mê cung" title="Kích thước mê cung"><span id="dimensions">25 × 25</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="size-popover">
+            <div class="presets" aria-label="Kích thước nhanh">
+              <button data-size="15">15 × 15</button>
+              <button data-size="25" class="selected">25 × 25</button>
+              <button data-size="41">41 × 41</button>
+            </div>
+            <form id="generate-form">
+              <div class="size-fields">
+                <input id="width" aria-label="Chiều rộng" title="Chiều rộng: số lẻ từ 3 đến 151" type="number" min="3" max="151" step="2" value="25" required>
+                <span aria-hidden="true">×</span>
+                <input id="height" aria-label="Chiều cao" title="Chiều cao: số lẻ từ 3 đến 151" type="number" min="3" max="151" step="2" value="25" required>
+                <button class="create-button" id="generate-button" type="submit">Tạo</button>
+              </div>
+            </form>
+          </div>
+        </details>
+        <button class="icon-button" id="new-button" aria-label="Mê cung mới" title="Mê cung mới"><svg aria-hidden="true"><use href="#icon-new"/></svg></button>
+      </div>
+      <span class="separator" aria-hidden="true"></span>
+      <div class="tool-group">
+        <button class="icon-button start-button" id="pick-start" aria-label="Xuất phát" title="Đặt xuất phát" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-start"/></svg></button>
+        <button class="icon-button goal-button" id="pick-goal" aria-label="Đích đến" title="Đặt đích" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-goal"/></svg></button>
+      </div>
+      <span class="separator" aria-hidden="true"></span>
+      <div class="mode-switch">
+        <button id="manual-mode" class="selected" aria-pressed="true">Tự chơi</button>
+        <button id="computer-mode" aria-pressed="false">Máy giải</button>
+      </div>
+      <button class="icon-button" id="reset-button" aria-label="Chơi lại" title="Chơi lại"><svg aria-hidden="true"><use href="#icon-reset"/></svg></button>
+    </nav>
+    <button class="icon-button help-button" id="help-button" aria-label="Cách chơi" title="Cách chơi">?</button>
+  </header>
+
+  <div id="computer-controls" class="solver-toolbar" hidden>
+    <div class="algorithms" aria-label="Thuật toán">
+      <button data-algorithm="bfs" class="selected" aria-pressed="true">BFS</button>
+      <button data-algorithm="dfs" aria-pressed="false">DFS</button>
+      <button data-algorithm="astar" aria-pressed="false">A*</button>
+      <button data-algorithm="greedy" aria-pressed="false">Greedy</button>
+    </div>
+    <span class="separator" aria-hidden="true"></span>
+    <div class="speed-control">
+      <svg aria-hidden="true"><use href="#icon-speed"/></svg>
+      <input id="speed" aria-label="Tốc độ minh họa" type="range" min="1" max="240" value="80">
+      <output id="speed-output" title="Ô mỗi giây">80/s</output>
+    </div>
+    <button class="icon-button run-button" id="solve-button" aria-label="Chạy" title="Chạy"><svg aria-hidden="true"><use href="#icon-play"/></svg></button>
+    <button class="icon-button" id="step-button" aria-label="Duyệt thêm một ô" title="Duyệt thêm một ô"><svg aria-hidden="true"><use href="#icon-step"/></svg></button>
+  </div>
+
+  <main class="stage" aria-label="Khu vực chơi">
+    <div class="canvas-wrap">
+      <canvas id="maze" tabindex="0" aria-label="Mê cung. Dùng phím mũi tên hoặc WASD để di chuyển."></canvas>
+      <div class="win-banner" id="win-banner" hidden>
+        <strong>Đã tới đích</strong><span id="win-detail"></span><button id="win-reset">Chơi lại</button>
+      </div>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="game-footer">
+    <span class="key-hint" title="Phím di chuyển">↑ ↓ ← → <span>/</span> WASD</span>
+    <div class="metrics" aria-label="Thống kê">
+      <span><span id="metric-label">Bước</span><strong id="moves">0</strong></span>
+      <span id="visited-metric" hidden><span>Duyệt</span><strong id="visited">—</strong></span>
+      <span><svg aria-hidden="true"><use href="#icon-clock"/></svg><strong id="elapsed" title="Thời gian chơi">00:00</strong></span>
+    </div>
+    <div class="dpad" aria-label="Điều khiển di chuyển">
+      <button data-direction="left" aria-label="Sang trái">←</button>
+      <div><button data-direction="up" aria-label="Đi lên">↑</button><button data-direction="down" aria-label="Đi xuống">↓</button></div>
+      <button data-direction="right" aria-label="Sang phải">→</button>
+    </div>
+  </footer>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <button class="dialog-close icon-button" id="close-help" aria-label="Đóng">×</button>
+    <h2 id="help-title">Cách chơi</h2>
+    <p><kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> để di chuyển.</p>
+    <p><span class="help-start">●</span> Xuất phát · <span class="help-goal">⚑</span> Đích đến</p>
+    <p>Bấm biểu tượng xuất phát hoặc đích, rồi chọn ô đường đi.</p>
+    <p><strong>Máy giải</strong>: chọn thuật toán, bấm ▶. Dùng ↦ để duyệt từng ô.</p>
+    <p class="help-note">Kích thước lẻ 3–151. Mê cung có một đường đi đơn giữa hai điểm.</p>
+  </dialog>
+</body>
+</html>
