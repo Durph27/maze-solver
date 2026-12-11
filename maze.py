@@ -75,8 +75,8 @@ class MazeGenerator:
 
 
 if __name__ == "__main__":
-    WIDTH, HEIGHT = 51, 51
-    generator = MazeGenerator(WIDTH, HEIGHT)
+    WIDTH, HEIGHT = 31, 31
+    generator = MazeGenerator(31, 31)
     maze = generator.generate()
     for x in range(HEIGHT):
         for y in range(WIDTH):

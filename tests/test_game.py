@@ -54,7 +54,9 @@ class TestGameSession(unittest.TestCase):
                 self.assertEqual(result.path, [(1, 1), (1, 2), (1, 3), (2, 3), (3, 3)])
                 self.assertEqual(result.visited_order[0], (1, 1))
                 self.assertEqual(result.visited_order[-1], (3, 3))
-                self.assertEqual(len(result.visited_order), len(set(result.visited_order)))
+                self.assertEqual(
+                    len(result.visited_order), len(set(result.visited_order))
+                )
                 self.assertGreaterEqual(result.elapsed_ms, 0)
                 result = self.game.solver.search((1, 1), (3, 1), algorithm)
                 self.assertFalse(result.found)

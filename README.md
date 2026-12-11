@@ -110,6 +110,18 @@ Chạy từ thư mục `maze-solver`:
 ```powershell
 python -m unittest discover -s tests -t . -v
 ```
+
+Lint và định dạng Python/notebook dùng Ruff, cấu hình trong `pyproject.toml`:
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+.venv/Scripts/python.exe -m ruff check .
+.venv/Scripts/python.exe -m ruff format --check .
+```
+
+Để tự định dạng lại, chạy `.venv/Scripts/python.exe -m ruff format .`.
+
 ## References
 [Must-read: Maze data structure](https://l.facebook.com/l.php?u=https%3A%2F%2Finventwithpython.com%2Frecursion%2Fchapter11.html%3Ffbclid%3DIwZXh0bgNhZW0CMTAAcGRvZgVicmlkETFrbU16akhhRVlQS1RJUjEyc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHpHhc5lKgT_33UNkUeIQsuew9uXBSXhnFbJ-PADMJG0bIJ2trLEjCsCuv7Wb_aem_5iYhF09vq4SJc2Ij3icYrQ&h=AUDtJliyq3t0VevRarivAYTT5BZPEtlqe1Z-H4N4nEcd6cFCFor9UzNilkMkaFSnpYs9G4KKQlSFYvOCsuzTnqeAQ3CsYqkUnjBFX6ml9-SYpQnJS7h6WdMPapKQRJeThoj9EA)
 

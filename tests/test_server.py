@@ -48,14 +48,20 @@ class TestGameAPI(unittest.TestCase):
         self.assertEqual(result["expanded_count"], len(result["visited_order"]))
         directions = {(-1, 0): "up", (1, 0): "down", (0, -1): "left", (0, 1): "right"}
         for a, b in zip(result["path"], result["path"][1:]):
-            moved = self.post("/api/move", {"id": game["id"], "direction": directions[(b[0]-a[0], b[1]-a[1])]})
+            moved = self.post(
+                "/api/move",
+                {"id": game["id"], "direction": directions[(b[0] - a[0], b[1] - a[1])]},
+            )
             self.assertTrue(moved["moved"])
         self.assertTrue(moved["state"]["won"])
         self.assertEqual(moved["state"]["moves"], len(result["path"]) - 1)
         reset = self.post("/api/reset", {"id": game["id"]})
         self.assertFalse(reset["state"]["won"])
         self.assertEqual(reset["state"]["moves"], 0)
-        endpoints = self.post("/api/endpoints", {"id": game["id"], "start": result["path"][-1], "goal": result["path"][0]})
+        endpoints = self.post(
+            "/api/endpoints",
+            {"id": game["id"], "start": result["path"][-1], "goal": result["path"][0]},
+        )
         self.assertEqual(endpoints["state"]["position"], result["path"][-1])
 
     def test_bad_requests_and_session_isolation(self):

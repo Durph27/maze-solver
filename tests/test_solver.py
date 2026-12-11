@@ -5,7 +5,6 @@ from solver import MazeSolver
 
 
 class TestMazeProject(unittest.TestCase):
-
     def setUp(self):
         """Creates a 31x31 maze before each test."""
         self.generator = MazeGenerator(width=31, height=31)
@@ -34,9 +33,7 @@ class TestMazeProject(unittest.TestCase):
             if i > 0:
                 prev = path[i - 1]
                 dist = abs(cell[0] - prev[0]) + abs(cell[1] - prev[1])
-                self.assertEqual(
-                    dist, 1, f"Non-adjacent step from {prev} to {cell}"
-                )
+                self.assertEqual(dist, 1, f"Non-adjacent step from {prev} to {cell}")
 
     def test_generator_validation(self):
         """Tests the ValueError in your MazeGenerator.__init__."""
@@ -54,7 +51,6 @@ class TestMazeProject(unittest.TestCase):
         path = self.solver.solve_bfs(self.start, self.goal)
         self.assertValidPath(path, self.start, self.goal)
 
-    
     def test_dfs_valid_path(self):
         path = self.solver.solve_dfs(self.start, self.goal)
         self.assertValidPath(path, self.start, self.goal)

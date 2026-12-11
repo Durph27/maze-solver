@@ -13,7 +13,6 @@ from pathlib import Path
 from game import GameSession
 from maze import MazeGenerator
 
-
 STATIC_DIR = Path(__file__).parent / "static"
 
 
@@ -41,7 +40,9 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.reply({"error": "Nguồn yêu cầu không hợp lệ."}, HTTPStatus.FORBIDDEN)
             return
         if self.headers.get_content_type() != "application/json":
-            self.reply({"error": "Yêu cầu phải ở định dạng JSON."}, HTTPStatus.BAD_REQUEST)
+            self.reply(
+                {"error": "Yêu cầu phải ở định dạng JSON."}, HTTPStatus.BAD_REQUEST
+            )
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -49,7 +50,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 raise ValueError("Kích thước yêu cầu không hợp lệ.")
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
-                raise ValueError("Dữ liệu yêu cầu không hợp lệ.")
+                raise TypeError("Dữ liệu yêu cầu không hợp lệ.")
             with self.server.game_lock:
                 result = self.dispatch(data)
             self.reply(result)
@@ -59,7 +60,10 @@ class GameHandler(SimpleHTTPRequestHandler):
     def dispatch(self, data):
         if self.path == "/api/maze":
             width, height = data.get("width", 25), data.get("height", 25)
-            if any(type(size) is not int or size < 3 or size > 151 or size % 2 == 0 for size in (width, height)):
+            if any(
+                type(size) is not int or size < 3 or size > 151 or size % 2 == 0
+                for size in (width, height)
+            ):
                 raise ValueError("Chiều rộng và chiều cao phải là số lẻ từ 3 đến 151.")
             generator = MazeGenerator(width, height)
             generator.generate()
@@ -70,7 +74,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.server.sessions[game_id] = game
             return {
                 "id": game_id,
-                "grid": [[generator.maze[(r, c)] for c in range(width)] for r in range(height)],
+                "grid": [
+                    [generator.maze[(r, c)] for c in range(width)]
+                    for r in range(height)
+                ],
                 "state": game.state(),
             }
 
@@ -88,7 +95,11 @@ class GameHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/reset":
             return {"state": game.reset()}
         result = game.solver.search(game.start, game.goal, data.get("algorithm", "bfs"))
-        return {**asdict(result), "found": result.found, "expanded_count": len(result.visited_order)}
+        return {
+            **asdict(result),
+            "found": result.found,
+            "expanded_count": len(result.visited_order),
+        }
 
 
 def main():
